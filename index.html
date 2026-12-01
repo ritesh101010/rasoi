@@ -60,7 +60,7 @@
   .end b{color:var(--accent)}
 
   /* Naar de winkel */
-  .shop{background:var(--green);color:#fff;padding:72px 0;text-align:center}
+  .shop{background:var(--block);color:#fff;padding:72px 0;text-align:center}
   .shop h2{font:700 clamp(30px,4vw,44px)/1.1 Fraunces,serif;margin:8px 0 10px}
   .shop p{color:#fffd;max-width:520px;margin:0 auto 28px}
   .prods{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:880px;margin:0 auto 32px}
@@ -71,11 +71,30 @@
   .prods small{display:block;font:500 13px Inter;color:var(--muted);margin-top:2px}
   .btn{display:inline-block;font:600 16px Inter;text-decoration:none;background:var(--saffron);color:var(--ink);border-radius:99px;padding:15px 28px}
 
-  footer{background:var(--night);color:#fffc;padding:40px 0 28px;font-size:14px}
+  footer{background:var(--block);color:#fffc;border-top:1px solid #fff2;padding:40px 0 28px;font-size:14px}
   footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
   footer .fl{font:700 22px Fraunces,serif;color:#fff}
   footer ul{list-style:none;display:flex;gap:18px;flex-wrap:wrap}
   footer a{color:#fff}
+  :root{--block:#123F2B}
+  /* Lichte variant: donkere tekst */
+  body.blk-light .shop,body.blk-light footer{color:var(--ink)}
+  body.blk-light .shop p,body.blk-light footer,body.blk-light footer .note{color:var(--muted)}
+  body.blk-light .shop .kicker{color:var(--accent)}
+  body.blk-light footer a,body.blk-light footer .fl{color:var(--ink)}
+  body.blk-light footer{border-top-color:var(--line)}body.blk-light footer .note{border-top-color:var(--line)}
+  /* Kleurwisselaar (alleen prototype) */
+  .blk{position:fixed;left:16px;bottom:16px;z-index:50;font-family:Inter,sans-serif}
+  .blk-toggle{display:flex;align-items:center;gap:8px;background:var(--saffron);color:var(--ink);border:0;border-radius:99px;padding:10px 16px;font:600 14px Inter;cursor:pointer;box-shadow:0 6px 20px #0004}
+  .blk-toggle i{width:16px;height:16px;border-radius:99px;background:var(--block);border:2px solid #fff}
+  .blk-panel{position:absolute;left:0;bottom:52px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 10px 30px #0003;width:240px}
+  .blk-panel[hidden]{display:none}
+  .blk-panel p{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .blk-panel ul{list-style:none;display:flex;flex-direction:column;gap:4px}
+  .blk-panel button{width:100%;display:flex;align-items:center;gap:10px;background:none;border:1.5px solid transparent;border-radius:8px;padding:6px 8px;cursor:pointer;font:500 14px Inter;color:var(--ink);text-align:left}
+  .blk-panel button[aria-pressed=true]{border-color:var(--ink)}
+  .blk-panel button span{width:22px;height:22px;border-radius:6px;border:1px solid #0002;flex:none}
+  .blk-panel small{margin-left:auto;color:var(--muted);font-size:11px}
   footer .note{flex-basis:100%;border-top:1px solid #fff2;padding-top:16px;color:#fffa;font-size:13px}
 </style>
 </head>
@@ -127,7 +146,26 @@
   <p class="note" data-t="fNote">© 2026 Rasoifoods · prototype. Beelden en film gemaakt met AI.</p>
 </div></footer>
 
+<div class="blk" id="blk"><div class="blk-panel" id="blk-panel" hidden><p>Prototype: kleur van de donkere blokken (winkelblok en footer). Geldt ook in de winkel.</p><ul id="blk-list"></ul></div><button class="blk-toggle" id="blk-toggle" type="button" aria-expanded="false" aria-controls="blk-panel"><i aria-hidden="true"></i>Kleur blokken</button></div>
 <script>
+  // Kleurwisselaar (alleen prototype); keuze gedeeld met de winkel via localStorage 'rasoi-blok'
+  (() => {
+    const opts = [['groen','Diepgroen','#123F2B'],['zwart','Bijna-zwart','#17130E'],['koper','Koperbruin','#3E2412'],['aubergine','Aubergine','#2E1A2A'],['blauw','Nachtblauw','#1A2238'],['zand','Licht zand','#F1EBDD']];
+    let cur = 'groen';
+    try { cur = new URLSearchParams(location.search).get('blok') || localStorage.getItem('rasoi-blok') || 'groen'; } catch (e) {}
+    if (!opts.some(o => o[0] === cur)) cur = 'groen';
+    const list = document.getElementById('blk-list'), panel = document.getElementById('blk-panel'), tog = document.getElementById('blk-toggle');
+    function apply() {
+      const o = opts.find(x => x[0] === cur);
+      document.documentElement.style.setProperty('--block', o[2]);
+      document.body.classList.toggle('blk-light', cur === 'zand');
+      list.innerHTML = opts.map(([k, n, c]) => `<li><button type="button" data-blk="${k}" aria-pressed="${k === cur}"><span style="background:${c}"></span>${n}<small>${c}</small></button></li>`).join('');
+    }
+    tog.onclick = () => { panel.hidden = !panel.hidden; tog.setAttribute('aria-expanded', !panel.hidden); };
+    list.onclick = e => { const b = e.target.closest('[data-blk]'); if (!b) return; cur = b.dataset.blk; try { localStorage.setItem('rasoi-blok', cur); } catch (err) {} apply(); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { panel.hidden = true; tog.setAttribute('aria-expanded', 'false'); tog.focus(); } });
+    apply();
+  })();
   // Teksten NL/EN; de taal wordt gedeeld met de winkel (zelfde domein)
   const SHOP = 'https://ritesh101010.github.io/rasoifoods-shop/';
   const T = {
